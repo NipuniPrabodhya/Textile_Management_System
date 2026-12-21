@@ -1,4 +1,4 @@
-# Loom & Ledger — Textile Management System
+# Loom & Ledger - Textile Management System
 
 A full-stack textile management web application built using the MERN stack. Loom & Ledger centralizes workforce management, payroll, raw material inventory, suppliers, customer orders, production tasks, deliveries and customer feedback in a single role-based workspace.
 
