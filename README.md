@@ -1,243 +1,267 @@
 # Loom & Ledger — Textile Management System
 
-A fresh, independent MERN portfolio project developed in 2026, inspired by the scope of a second-year textile management group project from 2024. The new implementation does not import the original group's code, credentials or commit history. The original group project remains separate.
+A full-stack textile management web application built using the MERN stack. Loom & Ledger centralizes workforce management, payroll, raw material inventory, suppliers, customer orders, production tasks, deliveries and customer feedback in a single role-based workspace.
 
-## Features
+**Project focus:** Payroll management, employee self-service and textile business operations.
 
-- Role-based login: administrator, payroll manager and employee.
-- Employee records: registration ID, contact details, department, designation and basic salary.
-- Payroll: monthly salary calculations, allowances, overtime, deductions, paid/draft status, search by employee ID/name, month/status filters, CSV export and printable reports.
-- Leave management: medical, annual and other leave requests, with approval and rejection.
-- Salary concerns: employee submissions and payroll manager responses.
-- Suppliers and inventory: material quantities, unit cost and low-stock indicators.
-- Orders, production tasks, deliveries and customer feedback.
-- Role-based dashboard and responsive layout.
+## Project Background
 
-## Technology
+The original concept was developed as a second-year university group project in 2024, with payroll management as my assigned module. In 2026, the system was rebuilt as a separate personal portfolio project, with a new codebase, expanded functionality, redesigned interface and independent database configuration.
 
-- Frontend: React 18, Vite, JavaScript (JSX), CSS, Lucide icons.
-- Backend: Node.js, Express, Mongoose, MongoDB, JWT, bcrypt.
-- Authentication uses an HTTP-only cookie. All business data is stored in MongoDB; no SQL or phpMyAdmin is required.
+## Application Screenshots
 
-## Requirements
+### Administrator Dashboard
 
-- Node.js 22 LTS or a currently supported later LTS release (Node 20+ minimum).
-- npm.
-- Your own MongoDB Atlas cluster or local MongoDB server.
-- VS Code or another code editor.
+A consolidated overview of employees, monthly payroll, pending leave requests, salary concerns, low-stock materials and open orders.
 
-## Run locally (Windows PowerShell)
+![Administrator dashboard](screenshots/dashboard.png)
 
-### 1. Open the project
+### Payroll Management
 
-Extract the ZIP into a **new** folder. Do not extract over the old group project.
+Monthly salary records with gross and net salary calculations, payment status, employee search, date and status filters, CSV export and printable reports.
 
-Open the extracted `Textile_Management_System` folder in VS Code. There should be two folders, `backend` and `frontend`.
+![Payroll management](screenshots/payroll-management.png)
 
-### 2. Configure the backend
+### Employee Leave Request
 
-Open a terminal at the project root:
+An employee's self-service workspace for submitting medical, annual or other leave requests and tracking approval status.
+
+![Employee leave request](screenshots/employee-leave-request.png)
+
+## Key Features
+
+### Workforce and Payroll Management
+
+- Create, view, update and remove employee records, including departments, designations and basic salaries.
+- Calculate monthly gross and net salary using basic salary, allowances, overtime and deductions.
+- Maintain one salary record per employee and month, with Draft and Paid statuses.
+- Search payroll by employee ID or name, filter by month and status, and export reports.
+- Manage medical leave, annual leave and other leave requests with approval or rejection.
+- Allow employees to raise salary concerns and view payroll manager responses.
+
+### Textile Business Operations
+
+| Module | Functionality |
+| --- | --- |
+| Supplier Management | Maintain supplier details, contact information and supplied materials. |
+| Inventory Management | Track raw materials, quantities, units, costs and reorder thresholds. |
+| Order Management | Maintain customer orders, calculated order totals, deadlines and production status. |
+| Production Task Management | Assign tasks to employees, associate tasks with orders and track deadlines and progress. |
+| Delivery Management | Manage delivery details, destinations, vehicles and dispatch status. |
+| Customer Feedback | Record customer feedback, ratings and review status. |
+| User Management | Create, list and remove authorized accounts and associate employee accounts with employee records. |
+
+### User Experience
+
+- Responsive dashboard and module-based sidebar navigation.
+- Shared header and footer, module search and account menu.
+- Searchable records, status indicators and data-entry forms.
+- Role-based access to management modules and personal employee information.
+
+## Role-Based Access
+
+| Function | Administrator | Payroll Manager | Employee |
+| --- | --- | --- | --- |
+| Dashboard | Full overview | Payroll overview | Personal overview |
+| Employee records | Manage | View | — |
+| Payroll | Manage | Manage | View own records |
+| Leave requests | Manage | Manage | Submit and view own |
+| Salary concerns | Manage | Manage | Submit and view own |
+| Suppliers, inventory, orders, tasks, deliveries and feedback | Manage | — | — |
+| User accounts | Manage | — | — |
+
+Authorization is enforced by the Express API as well as the frontend. Employees are restricted to their own salary, leave and concern records.
+
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React.js, Vite, JavaScript (JSX), CSS, Lucide React |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas / MongoDB, Mongoose ODM |
+| Authentication | JSON Web Tokens (JWT), bcrypt, HTTP-only cookies |
+| API | RESTful JSON API |
+| Testing | Node.js test runner |
+| Version Control | Git, GitHub |
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    A["React Frontend"] -->|"HTTP / JSON"| B["Express REST API"]
+    B --> C["Authentication and Role Authorization"]
+    C --> D["Business Logic and Mongoose Models"]
+    D --> E[("MongoDB Database")]
+```
+
+The frontend requests authenticated data from the backend. Express handles access control and business logic, while Mongoose manages document validation, relationships and database persistence.
+
+## Payroll Calculation
+
+```text
+Gross Salary = Basic Salary + Allowances + Overtime
+Net Salary   = Gross Salary - Deductions
+```
+
+Calculations are performed on the server, with a live preview available in the payroll form. Duplicate salary records for the same employee and month are prevented by a database index. All amounts are displayed in Sri Lankan rupees (LKR).
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js 20 or later (a supported LTS release is recommended)
+- npm and Git
+- A personal MongoDB Atlas cluster or a local MongoDB server
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/NipuniPrabodhya/Textile_Management_System.git
+cd Textile_Management_System
+```
+
+### 2. Configure the Backend
+
+Open a terminal from the project root.
 
 ```powershell
 cd backend
 npm ci
 Copy-Item .env.example .env
-code .env
 ```
 
-Copy your own connection string from MongoDB Atlas (Connect > Drivers). Set the database name in the URI, before the question mark. Example (placeholders only):
+Update the local `backend/.env` file with your own configuration:
 
 ```dotenv
-MONGO_URI=mongodb+srv://YOUR_DB_USER:YOUR_ENCODED_PASSWORD@YOUR_CLUSTER.mongodb.net/textile_management_v2?retryWrites=true&w=majority
+MONGO_URI=mongodb://127.0.0.1:27017/loom_ledger_demo
 JWT_SECRET=YOUR_RANDOM_SECRET
 PORT=5000
-SEED_PASSWORD=YOUR_CHOSEN_DEMO_PASSWORD
+SEED_PASSWORD=YOUR_PRIVATE_DEMO_PASSWORD
 DNS_SERVERS=
 ```
 
-- Use your own Atlas database user and give it read/write access to the new database.
-- Add your current IP address to Atlas Network Access. Do not open access to every IP unnecessarily.
-- URL-encode the MongoDB username/password where necessary. For example, a slash is encoded as `%2F`, and an underscore can stay unchanged. Encode only the individual credential, not the URI.
-- Use a newly generated JWT secret:
+For MongoDB Atlas, use your own cluster connection string and a **new, separate demo database**, such as `loom_ledger_demo`. Configure database user permissions and network access in Atlas.
 
-```powershell
+Generate a new JWT secret:
+
+```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Paste the generated value into `JWT_SECRET` in your local .env.
-Choose a private demo password of at least 12 characters for `SEED_PASSWORD`.
-Do not commit or share .env or real secrets.
+Copy the generated value into `JWT_SECRET`. Choose a private seed password of at least 12 characters (at most 72 bytes). On Linux or macOS, use `cp .env.example .env` instead of `Copy-Item`.
 
-For a local MongoDB server, you can use the default example URI:
-`mongodb://127.0.0.1:27017/textile_management_v2`.
+### 3. Initialize the Demo Dataset
 
-If your previous Atlas SRV lookup error occurs and you have confirmed that public DNS queries work on your network, set `DNS_SERVERS=8.8.8.8,8.8.4.4` in your local .env. Otherwise leave it empty.
+From the backend directory:
 
-### 3. Seed a test database
-
-In the backend terminal:
-
-```powershell
+```bash
 npm run seed
+```
+
+The base seed creates fictional sample records and three demo accounts. To populate the application with a larger dataset, run the optional bulk seed script:
+
+```bash
+node src/seed-demo.js --confirm-db=loom_ledger_demo
+```
+
+Replace the confirmation value with the database name in your own `MONGO_URI`. The script creates up to 312 additional fictional records on a fresh demo dataset, including 24 employee profiles, 24 employee accounts and 72 salary records covering three months. Existing matching records are skipped rather than replaced.
+
+> Use demo seeding only against a dedicated test database. Do not seed a production or shared university database.
+
+### 4. Start the Backend
+
+```bash
 npm run dev
 ```
 
-The seed script inserts fictional sample records and accounts without deleting existing data. **Use a new, empty, personal database**, not the university database. Running the seed again does not reset account passwords or replace existing sample records.
+The API runs at `http://localhost:5000`. Confirm that MongoDB is connected before starting the frontend. The health endpoint is available at `/api/health`.
 
-Expected API startup:
+### 5. Start the Frontend
 
-```text
-Connected to MongoDB. Database: textile_management_v2
-API running on port 5000
-```
+In a **second terminal**, from the project root:
 
-Check the API by opening http://localhost:5000/api/health. Leave the terminal running.
-
-### 4. Start the frontend
-
-Open another terminal at the project root:
-
-```powershell
+```bash
 cd frontend
 npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/ in your browser. The Vite development server proxies /api requests to the backend on port 5000. Keep both terminals running.
+Open [http://localhost:5173](http://localhost:5173) in a browser. Keep both development servers running.
 
-### 5. Sign in
+### Demo Accounts
 
-Use the accounts below with **your own SEED_PASSWORD**, not a fixed public password.
-
-| Account email | Role |
+| Role | Email |
 | --- | --- |
-| admin@example.test | Administrator |
-| payroll@example.test | Payroll manager |
-| amaya@example.test | Employee |
+| Administrator | `admin@example.test` |
+| Payroll Manager | `payroll@example.test` |
+| Employee | `amaya@example.test` |
 
-These are fictional accounts; no emails are sent.
-The administrator can create additional accounts from **User accounts**.
-Link an employee account to an existing employee record.
+The additional demo employee accounts use emails from `demo.employee.101@example.test` through `demo.employee.124@example.test`.
 
-## Test payroll
+Use the private `SEED_PASSWORD` configured when the accounts were created. Changing the environment variable later does not reset an existing account's password.
 
-1. Sign in as administrator and create an employee.
-2. Open Payroll > Add salary record. Select the employee and salary month.
-3. Enter basic pay 65,000, allowances 5,000, overtime 3,500, deductions 2,000.
-4. Confirm gross salary is LKR 73,500 and net salary is LKR 71,500.
-5. Save the record, search by employee ID, and filter by month.
-6. Edit a record, mark it Paid, export CSV or print a report.
-7. Sign out and sign in as the employee to check that only their own records are available and that salary edits are unavailable.
-8. Submit a medical leave request and a salary concern. Sign in as payroll manager or administrator and review both.
-
-The sample payroll records are created for the current month, so choose a different month or employee if testing with the existing seed employee.
-
-## Roles
-
-| Module | Administrator | Payroll manager | Employee |
-| --- | --- | --- | --- |
-| Employees | Manage | Read | — |
-| Payroll | Manage | Manage | Own records, read only |
-| Leave | Manage | Manage | Own requests, submit |
-| Salary concerns | Manage | Manage | Own concerns, submit |
-| Suppliers, inventory, orders, production, deliveries, feedback | Manage | — | — |
-| User accounts | Create / list / delete | — | — |
-
-This is enforced on the backend, not just by hiding frontend buttons.
-
-## Structure
+## Project Structure
 
 ```text
 Textile_Management_System/
-  .gitignore
-  README.md
-  backend/
-    .env.example
-    package.json
-    package-lock.json
-    src/
-      config/database.js
-      middleware/auth.js
-      models/index.js
-      routes/auth.js
-      routes/resources.js
-      services/payroll.js
-      seed.js
-      server.js
-    tests/
-      payroll.test.js
-      models.test.js
-  frontend/
-    package.json
-    package-lock.json
-    index.html
-    vite.config.js
-    src/
-      api.js
-      App.jsx
-      modules.js
-      main.jsx
-      styles.css
-      components/RecordForm.jsx
-      pages/Dashboard.jsx
-      pages/Login.jsx
-      pages/Records.jsx
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── seed.js
+│   │   ├── seed-demo.js
+│   │   └── server.js
+│   ├── tests/
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── api.js
+│   │   ├── App.jsx
+│   │   ├── layout.css
+│   │   ├── modules.js
+│   │   └── styles.css
+│   ├── index.html
+│   └── package.json
+├── screenshots/
+├── .gitignore
+└── README.md
 ```
 
-## Checks and build
+## Testing and Build
 
-In backend:
+Run the backend tests:
 
-```powershell
+```bash
+cd backend
 npm test
-npm audit
 ```
 
-In frontend:
+The tests cover salary calculations, invalid amounts and deductions, payroll month validation, leave date validation and order totals.
 
-```powershell
+Build the frontend (from the project root):
+
+```bash
+cd frontend
 npm run build
-npm audit
 ```
 
-For the local development workflow, use the two terminal commands above. A production deployment needs HTTPS and secure environment configuration. With NODE_ENV=production the Express app can serve frontend/dist, and uses Secure cookies. Build the frontend before production startup. Do not publish seeded demo accounts to a live deployment.
+Run `npm audit` in each directory before deploying. For an offline validation of the larger demonstration dataset, run `node src/seed-demo.js --dry-run` from the backend directory.
 
-## GitHub (personal repository)
+## Security and Project Scope
 
-Create a **new, empty** repository in your personal GitHub account, for example `Loom_And_Ledger_Textile_Management`. Keep the old personal copy and university group repository untouched.
+- Sensitive credentials are stored in an ignored local `.env` file; example configuration is provided separately.
+- Passwords are hashed using bcrypt, and authentication tokens are stored in HTTP-only cookies.
+- Access to records is checked on the server. Relationships and data values are validated before saving.
+- This is a portfolio and demonstration application, not production payroll software. Statutory deductions, tax calculations, bank payments and automatic stock consumption are outside the current scope. Payment and delivery statuses are internal records, not external payment or courier integrations.
+- A production deployment requires further security testing, access auditing, HTTPS, unique user passwords and removal of demo accounts.
 
-From the extracted project root:
+## Author
 
-```powershell
-git init -b main
-git add .
-git status
-git diff --cached --name-only
-```
-
-Verify that actual .env files, node_modules, and dist are not staged. The .env.example file should be included, but contains only placeholders. Then:
-
-```powershell
-git commit -m "Initialize Loom and Ledger textile management system"
-git remote add origin https://github.com/YOUR_USERNAME/Loom_And_Ledger_Textile_Management.git
-git push -u origin main
-```
-
-If you want a separate payroll feature branch for future changes, create it before making those changes, commit actual work and open a pull request into main. Do not manufacture historical commits or backdate work.
-
-## Current scope and limitations
-
-This is a portfolio/demo application, not production-ready HR or financial software.
-Payroll uses the entered amounts: gross = basic + allowances + overtime; net = gross - deductions. Statutory deductions, taxes, leave-day salary effects, bank payments, payroll approval audit trail and accounting integration are not automated. Paid is a record status only. Reports reflect filtered database records.
-Inventory stock is maintained manually; orders and production tasks do not automatically consume stock. Delivery and feedback are internal records; no email, GPS, courier or payment service is connected.
-Account administration supports creation and deletion, not password reset or role editing. There is no public registration. Use unique strong passwords and add a password-management workflow before production use.
-Record lists are intended for a small demo dataset. Add server-side pagination, audit logging, backup/restore procedures, and more extensive authorization/integration tests before production deployment.
-
-## Verification at delivery
-
-- Both dependency sets installed successfully and package-lock.json files are included.
-- Frontend production build succeeded.
-- Seven Node tests passed for salary calculations, model validation, leave dates and order totals.
-- Backend JavaScript syntax checks passed.
-- Browser smoke testing could not run in the build workspace because the browser binary was unavailable. The live MongoDB connection and full end-to-end workflows must be verified locally with your own database using the above instructions.
-- Dependency install was performed without an audit; run the audit commands before deployment.
+**Nipuni Prabodhya**  
+[GitHub Profile](https://github.com/NipuniPrabodhya)
