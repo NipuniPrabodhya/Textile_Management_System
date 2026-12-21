@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { LayoutDashboard, Layers3, LogOut, Menu, X, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Layers3, LogOut, X } from 'lucide-react';
 import { api } from './api.js';
 import { modules, visibleModules } from './modules.js';
 import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
 import Records from './pages/Records.jsx';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
 
 export default function App() {
     const [user, setUser] = useState(null);
@@ -61,17 +63,20 @@ export default function App() {
                 <button className="nav-link" onClick={logout}><LogOut size={18} /> Sign out</button></div>
         </aside>
         <div className="workspace">
-            <header className="topbar">
-                <div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu /></button>
-                    Workspace <ChevronRight size={15} /> <strong>{selected === 'dashboard' ? 'Overview' : modules[selected].title}</strong></div>
-                <span className="topbar-user"><span className="avatar">{initials}</span>{user.name}</span>
-            </header>
+            <Header
+                user={user}
+                available={available}
+                selected={selected}
+                onNavigate={navigate}
+                onOpenMenu={() => setMobileOpen(true)}
+                onLogout={logout}
+            />
             <main className="main-content">
                 {error && <div className="error">{error}</div>}
                 {selected === 'dashboard' ? <Dashboard user={user} navigate={navigate} /> :
                     <Records key={selected} resource={selected} module={modules[selected]} user={user} />}
             </main>
-            <footer className="workspace-footer">Loom & Ledger <span>Textile Management System</span></footer>
+            <Footer />
         </div>
     </div>;
 }
